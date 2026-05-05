@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tanvi Kishor Sase — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #090909;
+    --surface: #111;
+    --border:  #1e1e1e;
+    --border2: #2a2a2a;
+    --text:    #ddd8cf;
+    --muted:   #555;
+    --muted2:  #888;
+    --accent:  #b8a98a;   /* warm brass */
+    --green:   #6b9e7a;   /* engineering green */
+    --serif:   'Cormorant Garamond', serif;
+    --mono:    'IBM Plex Mono', monospace;
+    --ease:    cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.8;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom cursor ── */
+  #cur {
+    position: fixed;
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    z-index: 9999;
+    transition: transform 0.1s;
+  }
+  #cur-ring {
+    position: fixed;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(184,169,138,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    z-index: 9998;
+    transition: left 0.12s var(--ease), top 0.12s var(--ease), width 0.2s, height 0.2s, border-color 0.2s;
+  }
+  body:hover #cur-ring.hover { width: 44px; height: 44px; border-color: rgba(184,169,138,0.6); }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.028;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 1.6rem 3.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 500;
+  }
+  nav.scrolled { background: rgba(9,9,9,0.88); backdrop-filter: blur(14px); }
+  nav, nav.scrolled { transition: background 0.5s var(--ease), backdrop-filter 0.5s; }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-links { list-style: none; display: flex; gap: 2.5rem; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; left: 0; bottom: -3px;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.25s var(--ease);
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── Hero ── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 0 3.5rem 3rem;
+  }
+
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 6rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 1.8rem;
+    opacity: 0;
+    animation: up 0.7s 0.1s var(--ease) forwards;
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(4rem, 10vw, 8.5rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: up 0.9s 0.25s var(--ease) forwards;
+  }
+  .hero-title .line2 {
+    display: block;
+    font-style: italic;
+    color: var(--accent);
+    padding-left: 3.5rem;
+  }
+
+  .hero-desc {
+    margin-top: 2.2rem;
+    font-size: 12px;
+    color: var(--muted2);
+    max-width: 380px;
+    line-height: 2;
+    opacity: 0;
+    animation: up 0.7s 0.45s var(--ease) forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex; gap: 2rem; align-items: center;
+    opacity: 0;
+    animation: up 0.7s 0.6s var(--ease) forwards;
+  }
+
+  .btn-outline {
+    display: inline-block;
+    padding: 0.55rem 1.5rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover { background: var(--accent); color: var(--bg); transform: translateY(-2px); }
+
+  .btn-ghost {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  .hero-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeIn 1s 0.9s ease forwards;
+  }
+  .hero-stat { }
+  .hero-stat-num {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+  .hero-stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── Section commons ── */
+  .section { padding: 7rem 3.5rem; max-width: 960px; margin: 0 auto; }
+  .sec-line { border: none; border-top: 1px solid var(--border); margin: 0 3.5rem; }
+
+  .sec-tag {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 3.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .sec-tag::before { content: '—'; color: var(--border2); }
+
+  /* ── About ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 5fr 4fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .about-heading {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+  .about-heading em { font-style: italic; color: var(--accent); }
+
+  .about-body { font-size: 12px; color: var(--muted2); line-height: 2.1; }
+  .about-body strong { color: var(--text); font-weight: 400; }
+
+  /* Tools panel */
+  .tools-panel { }
+  .tools-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5rem; }
+
+  .tool-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .tool-row:last-child { border-bottom: none; }
+  .tool-row:hover { border-color: var(--accent); }
+
+  .tool-icon {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--accent);
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .tool-row:hover .tool-icon { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  .tool-name { font-size: 12px; color: var(--text); flex: 1; }
+  .tool-cat { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* ── Skills bars ── */
+  .skills-section { margin-top: 3.5rem; }
+  .skill-row {
+    display: flex; align-items: center; gap: 1.2rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .skill-row:last-child { border-bottom: none; }
+  .skill-label { font-size: 11px; color: var(--muted2); width: 90px; flex-shrink: 0; }
+  .skill-track { flex: 1; height: 1px; background: var(--border2); position: relative; overflow: visible; }
+  .skill-fill {
+    position: absolute; left: 0; top: 0;
+    height: 1px;
+    background: var(--accent);
+    width: 0;
+    transition: width 1.4s var(--ease);
+  }
+  .skill-row.visible .skill-fill { width: var(--w); }
+  .skill-pct { font-size: 10px; color: var(--muted); width: 28px; text-align: right; }
+
+  /* ── Project ── */
+  .project-list { display: flex; flex-direction: column; }
+
+  .proj {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .proj::after {
+    content: '';
+    position: absolute; left: -3.5rem; right: -3.5rem; top: 0; bottom: 0;
+    background: var(--surface);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+    pointer-events: none;
+  }
+  .proj:hover::after { opacity: 1; }
+  .proj > * { position: relative; z-index: 1; }
+
+  .proj-num {
+    font-family: var(--serif);
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--border2);
+    line-height: 1;
+    transition: color 0.4s var(--ease);
+    padding-top: 0.1rem;
+  }
+  .proj:hover .proj-num { color: var(--accent); }
+
+  .proj-body {}
+  .proj-header { display: flex; align-items: baseline; gap: 1.2rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+  .proj-title {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 300;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .proj:hover .proj-title { color: var(--accent); }
+  .proj-badge {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 0.15rem 0.55rem;
+  }
+  .proj-desc { font-size: 12px; color: var(--muted2); max-width: 560px; line-height: 2; }
+  .proj-tags { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+  .proj-tag {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    padding: 0.2rem 0.55rem;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .proj:hover .proj-tag { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Contact ── */
+  .contact-wrap { max-width: 600px; }
+  .contact-heading {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .contact-heading em { font-style: italic; color: var(--accent); }
+  .contact-sub { font-size: 12px; color: var(--muted2); line-height: 2.1; margin-bottom: 2.5rem; max-width: 420px; }
+
+  .contact-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .clink {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .clink::after {
+    content: '';
+    position: absolute; left: 0; bottom: -2px;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.25s var(--ease);
+  }
+  .clink:hover { color: var(--accent); }
+  .clink:hover::after { width: 100%; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Reveal ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @keyframes up {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 680px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero, .section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sec-line { margin-left: 1.5rem; margin-right: 1.5rem; }
+    .hero-title { font-size: 3.2rem; }
+    .hero-title .line2 { padding-left: 1rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .proj { grid-template-columns: 36px 1fr; gap: 1rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="logo">TKS.</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-main">
+    <p class="hero-eyebrow">F.Y. B.Tech · Mechanical Engineering</p>
+    <h1 class="hero-title">
+      Tanvi
+      <span class="line2">Kishor Sase</span>
+    </h1>
+    <p class="hero-desc">Engineering student with a passion for design software, programming, and building solutions that bridge the physical and digital world.</p>
+    <div class="hero-actions">
+      <a href="Tanvi Sase resume.pdf" class="btn-outline">Resume</a>
+      <a href="#contact" class="btn-ghost">Say Hello →</a>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-stat">
+      <span class="hero-stat-num">5+</span>
+      <span class="hero-stat-label">Tools & Languages</span>
+    </div>
+    <div class="hero-stat" style="text-align:center">
+      <span class="hero-stat-num">1</span>
+      <span class="hero-stat-label">Project Shipped</span>
+    </div>
+    <div class="hero-stat" style="text-align:right">
+      <span class="hero-stat-num">F.Y.</span>
+      <span class="hero-stat-label">Year of Study</span>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-line" />
+
+<!-- ABOUT -->
+<section id="about" class="section">
+  <p class="sec-tag reveal">About</p>
+  <div class="about-grid">
+    <div>
+      <h2 class="about-heading reveal">Engineering the <em>future,</em> one line at a time.</h2>
+      <p class="about-body reveal">
+        I'm <strong>Tanvi Kishor Sase</strong>, a first-year Mechanical Engineering student with a curiosity that doesn't stop at textbooks.
+        I work across CAD tools, simulation software, and code — because the best engineers understand both structure and logic.
+        <br/><br/>
+        Whether it's designing precise models in <strong>AutoCAD</strong> and <strong>Fusion 360</strong>, scanning real-world geometry with <strong>ReCap Pro</strong>,
+        or building systems in <strong>C</strong> and <strong>Python</strong> — I enjoy the challenge of turning ideas into tangible things.
+      </p>
+
+      <div class="skills-section reveal">
+        <div class="skill-row" style="--w:88%">
+          <span class="skill-label">Fusion 360</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">88%</span>
+        </div>
+        <div class="skill-row" style="--w:82%">
+          <span class="skill-label">AutoCAD</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">82%</span>
+        </div>
+        <div class="skill-row" style="--w:70%">
+          <span class="skill-label">ReCap Pro</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">70%</span>
+        </div>
+        <div class="skill-row" style="--w:65%">
+          <span class="skill-label">C</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">65%</span>
+        </div>
+        <div class="skill-row" style="--w:58%">
+          <span class="skill-label">Python</span>
+          <div class="skill-track"><div class="skill-fill"></div></div>
+          <span class="skill-pct">58%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <p class="tools-title">Toolkit</p>
+      <div class="tool-row">
+        <div class="tool-icon">F</div>
+        <span class="tool-name">Fusion 360</span>
+        <span class="tool-cat">CAD / Simulation</span>
+      </div>
+      <div class="tool-row">
+        <div class="tool-icon">A</div>
+        <span class="tool-name">AutoCAD</span>
+        <span class="tool-cat">Drafting</span>
+      </div>
+      <div class="tool-row">
+        <div class="tool-icon">R</div>
+        <span class="tool-name">ReCap Pro</span>
+        <span class="tool-cat">3D Scanning</span>
+      </div>
+      <div class="tool-row">
+        <div class="tool-icon">C</div>
+        <span class="tool-name">C Language</span>
+        <span class="tool-cat">Programming</span>
+      </div>
+      <div class="tool-row">
+        <div class="tool-icon">Py</div>
+        <span class="tool-name">Python</span>
+        <span class="tool-cat">Scripting / Logic</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-line" />
+
+<!-- PROJECTS -->
+<section id="projects" class="section">
+  <p class="sec-tag reveal">Projects</p>
+  <div class="project-list">
+
+    <div class="proj reveal">
+      <span class="proj-num">01</span>
+      <div class="proj-body">
+        <div class="proj-header">
+          <h3 class="proj-title">Smart Dustbin</h3>
+          <span class="proj-badge">Featured</span>
+        </div>
+        <p class="proj-desc">
+          An automated dustbin system designed to open its lid when it detects proximity — removing the need for manual contact. Built with a sensor module, microcontroller logic, and a servo mechanism. Addresses hygiene and convenience in everyday waste disposal.
+        </p>
+        <div class="proj-tags">
+          <span class="proj-tag">Embedded Systems</span>
+          <span class="proj-tag">Sensors</span>
+          <span class="proj-tag">C</span>
+          <span class="proj-tag">Mechanical Design</span>
+          <span class="proj-tag">IoT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj reveal" style="opacity:0.45; pointer-events:none;">
+      <span class="proj-num">02</span>
+      <div class="proj-body">
+        <div class="proj-header">
+          <h3 class="proj-title">Coming Soon</h3>
+        </div>
+        <p class="proj-desc">Next project in progress — stay tuned.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="sec-line" />
+
+<!-- CONTACT -->
+<section id="contact" class="section">
+  <p class="sec-tag reveal">Contact</p>
+  <div class="contact-wrap reveal">
+    <h2 class="contact-heading">Let's build something <em>meaningful.</em></h2>
+    <p class="contact-sub">
+      Open to internship opportunities, collaborative projects, and interesting conversations about engineering and technology.
+      Don't hesitate to reach out.
+    </p>
+    <div class="contact-links">
+      <a href="mailto:tanvi@email.com" class="clink">Email</a>
+      <a href="https://linkedin.com" target="_blank" class="clink">LinkedIn</a>
+      <a href="https://github.com" target="_blank" class="clink">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Tanvi Kishor Sase · F.Y. B.Tech Mechanical Engineering</span>
+  <span>2025</span>
+</footer>
+
+<script>
+  // cursor
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('cur-ring');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    ring.style.left = mx + 'px'; ring.style.top = my + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+  });
+
+  // nav scrolled
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // intersection observer
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .skill-row').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
